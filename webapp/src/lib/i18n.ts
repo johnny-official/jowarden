@@ -13,7 +13,9 @@ export type Locale =
   | 'de'
   | 'fr'
   | 'it'
-  | 'sv';
+  | 'sv'
+  | 'ja'
+  | 'ar';
 
 import enMessages from './i18n/locales/en';
 const LOCALE_STORAGE_KEY = 'nodewarden.locale';
@@ -29,6 +31,8 @@ export const AVAILABLE_LOCALES: readonly { value: Locale; label: string }[] = [
   { value: 'fr', label: 'Français' },
   { value: 'it', label: 'Italiano' },
   { value: 'sv', label: 'Svenska' },
+  { value: 'ja', label: '日本語' },
+  { value: 'ar', label: 'العربية' },
 ];
 
 let locale: Locale = resolveInitialLocale();
@@ -57,6 +61,8 @@ function resolveInitialLocale(): Locale {
       if (normalized.startsWith('fr')) return 'fr';
       if (normalized.startsWith('it')) return 'it';
       if (normalized.startsWith('sv')) return 'sv';
+      if (normalized.startsWith('ja')) return 'ja';
+      if (normalized.startsWith('ar')) return 'ar';
     }
   }
   return 'en';
@@ -71,7 +77,11 @@ const localeLoaders: Record<Locale, () => Promise<{ default: MessageTable }>> = 
   fr: () => import('./i18n/locales/fr'),
   it: () => import('./i18n/locales/it'),
   sv: () => import('./i18n/locales/sv'),
+  ja: () => import('./i18n/locales/ja'),
+  ar: () => import('./i18n/locales/ar'),
 };
+
+const RTL_LOCALES: ReadonlySet<Locale> = new Set<Locale>(['ar']);
 
 function localeToHtmlLang(value: Locale): string {
   return value;
@@ -80,6 +90,7 @@ function localeToHtmlLang(value: Locale): string {
 function syncDocumentLanguage(): void {
   if (typeof document === 'undefined') return;
   document.documentElement.lang = localeToHtmlLang(locale);
+  document.documentElement.dir = RTL_LOCALES.has(locale) ? 'rtl' : 'ltr';
 }
 
 async function loadLocaleMessages(next: Locale): Promise<MessageTable> {
